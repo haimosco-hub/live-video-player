@@ -94,3 +94,19 @@
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () { });
   } catch (_) { }
 })();
+
+/* auto-unlock when the browser fills in the saved password (runs once, only if the user did not type) */
+;(function () {
+  var pw = document.getElementById("lockPw"), f = document.getElementById("lockForm");
+  if (!pw || !f) return;
+  var typed = false, auto = false;
+  ["keydown", "paste"].forEach(function (ev) { pw.addEventListener(ev, function () { typed = true; }); });
+  function go() {
+    var b = document.getElementById("lockBtn");
+    if (auto || typed || pw.value.length < 6 || (b && b.disabled)) return;
+    auto = true; if (f.requestSubmit) f.requestSubmit(); else if (b) b.click();
+  }
+  pw.addEventListener("input", function (e) { if (!e.inputType || e.inputType === "insertReplacementText") go(); });
+  pw.addEventListener("change", go);
+  var n = 0, iv = setInterval(function () { n++; if (n > 25 || auto || typed) clearInterval(iv); else go(); }, 300);
+})();
