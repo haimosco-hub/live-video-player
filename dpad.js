@@ -50,13 +50,14 @@
     if (document.fullscreenElement) { document.exitFullscreen(); return true; }
     return false;                                                    // in the list: let the TV handle Back
   }
+  function tvBack() { try { if (window.parent !== window && /[?&]tv=1/.test(location.search)) window.parent.postMessage({ type: "tv-back" }, "*"); } catch (e) {} }
   var KEYS = { 37: "left", 38: "up", 39: "right", 40: "down" };
   document.addEventListener("keydown", function (e) {
-    if (document.body.classList.contains("locked")) { var k0 = KEYS[e.keyCode]; if (k0 && (k0 === "up" || k0 === "down")) { e.preventDefault(); move(k0); } return; }
+    if (document.body.classList.contains("locked")) { if (e.keyCode === 10009) tvBack(); var k0 = KEYS[e.keyCode]; if (k0 && (k0 === "up" || k0 === "down")) { e.preventDefault(); move(k0); } return; }
     var k = e.keyCode, v = video(), ae = document.activeElement, tag = ae && ae.tagName;
     var typing = tag === "TEXTAREA" || (tag === "INPUT" && !/^(range|checkbox|radio|button|submit)$/.test(ae.type));
     var stop = function () { e.preventDefault(); e.stopImmediatePropagation(); };
-    if (k === 10009 || k === 27 || (k === 8 && !typing)) { if (back()) stop(); return; }
+    if (k === 10009 || k === 27 || (k === 8 && !typing)) { if (back()) stop(); else tvBack(); return; }
     if (v) {
       if (k === 415 || k === 19 || k === 179) { stop(); if (k === 19) v.pause(); else $("pp").click(); wakeP(); return; }
       if (k === 413) { stop(); back(); return; }
